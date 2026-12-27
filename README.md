@@ -33,7 +33,7 @@ the menu. Escape opens the menu.
 At the slot machine: Space pulls the lever from anywhere. B presses the red button. Escape opens the menu.
 
 On a gamepad: D-pad or left stick, A, B, the shoulder buttons for sections, Start for the menu, View for help, X for money, Y for the reels, the right trigger for the debt, and the
-left trigger held with the D-pad for the lists. The gamepad has not been tested yet.
+left trigger held with the D-pad for the lists.
 
 ## Good to know
 
