@@ -10,6 +10,8 @@ Installed by name through `PatchRegistry.TryPatch`; a missing target is logged a
 | ConsolePrompt.Update | pre | the makers' console must not open on Ctrl+Tab |
 | Panik.VirtualCursors.IsCursorVisible(int, bool) | pre | no cursor: every screen of the game then takes its keyboard path |
 | DiegeticMenuElement.IsMouseOver | pre | the aim cross is on the thing the mod's focus is on: outline, prompt and hover sound follow |
+| ScreenColliderController.Update | pre+post | a tap on the slot machine's glass; the game takes it from the mouse only |
+| ScreenColliderController.IsMouseOver | pre | the same: over the glass only while that tap is handed on |
 | DialogueScript.NextDialogue | post | every line of the voice |
 | PowerupTriggerAnimController._AnimationPlay | pre+post | charms: triggered, new, thrown away, recharged, run out; memory cards |
 | MemoScript.SetMessage | post | rounds left |

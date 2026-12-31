@@ -9,7 +9,7 @@ Scaffold (Core, Nav, Speech, Help) came from `../slots_and_access`; a fix to tho
 
 ## Game and environment (verified 2026-12-26)
 - Install: `C:\Program Files (x86)\Steam\steamapps\common\CloverPit`, Steam app 3314790, build 22785177. Unity 6000.2.6f2, Mono, x64. Facepunch.Steamworks, Rewired, I2 Localization, Febucci TextAnimator, TextMeshPro.
-- The game had never been run on this machine before the mod: no saves of the user's to protect as of 2026-12-26.
+- **The game folder holds a real save** (since 2026-12-26). Before any test: `tools/saves.sh test NAME`, afterwards `tools/saves.sh back`. Steam Cloud is off for the game.
 - Reference material, never committed: `re/decompiled/`, `re/loc/`, `re/dumps/`, `shots/`.
 - Languages (10, `Panik.Translation.LanguagesInOrder`): English, ChineseSimplified, PortugueseBrazil, Japanese, Spanish, Korean, French, German, Russian, Italian.
 - `Panik.Master.IsModded()` looks for BepInEx/Harmony assemblies and only shows a turning gear icon. It blocks nothing.
@@ -36,6 +36,8 @@ Scaffold (Core, Nav, Speech, Help) came from `../slots_and_access`; a fix to tho
 - The main menu may only open while the slot machine is `idle`: opened later, the machine cannot switch itself off and the run hangs.
 - Memory pack deal at the ATM: `DeckBoxScript.ItsMemoryCardTime() && RunModifier_DealIsAvailable_Get()`; cancelled once a round of the deadline was played. The card box is in the room from reward kind DrawerKey2 on.
 - Good ending and 999: `GameplayData.NineNineNine_IsTime()` (more than 3 special calls, no evil call accepted).
+- Interactions that are no `DiegeticMenuElement`: `ScreenColliderController` (clicks on the slot screen, mouse only) and `CameraController.LookUpDown_ScaryRoutine` (looking beyond 65 degrees). Every other input is an element, a screen or a menu.
+- Looks that change with progress: `FloppySlotScript` (material), `PhoneScript.material_999`, `WCScript` (gold, clean), `GiantNumberOnTheWall`, `PillarScript`. The mod says what is seen and never what it means.
 - Auto-spin exists in the code, but no button starts it. No charm of this version has a terminal price.
 - Texts of the charm under a cursor (`Strings.Sanitize`) use `TerminalScript.HoveredPowerupGet()` or `SetTemporaryInspectedPowerup`: set it before reading.
 - Saves: `<game folder>/SaveData/` (GameData, SettingsData, _VD), inside the install folder.

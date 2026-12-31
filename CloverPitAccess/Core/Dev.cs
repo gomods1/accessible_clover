@@ -16,7 +16,8 @@ namespace CloverPitAccess.Core
     /// first line's id when the last one has finished. Works without window focus. Commands:
     /// key ctrl+up | wait MS | screen ID [SECONDS] | until idle|spun|room [SECONDS] | focus ID-PREFIX | state | elements | dump NAME | shot NAME | speed N | lang N |
     /// coins N | tickets N | spins N | rounds N | debt INDEX | deposit N | luck N | give CHARM | store CHARM | drawer CHARM | unlock CHARM/all | drawers N | force SYMBOL (next spin all luck) | 666 | sparks |
-    /// phase | wins N (door opened N times) | cards (one of each) | win (deadline reward now) | key door | call normal/evil/good | die | reset | tutorial 0/1 | egg N KIND
+    /// phase | wins N (door opened N times) | cards (one of each) | win (deadline reward now) | key door | call normal/evil/good | die | reset | tutorial 0/1 | egg N KIND |
+    /// where | look X Y | stand X Z | sounds | steps (counters behind the unlocks) | has CHARM... | relock CHARM... | ignored N (evil calls let pass) | goodends N | decor N | cardwin CARD [hard] | toilet gold/clean | repeat N COMMAND
     /// </summary>
     internal static class Dev
     {
@@ -78,6 +79,7 @@ namespace CloverPitAccess.Core
             for (int i = 1; i < lines.Length; i++) if (lines[i].Trim().Length > 0) Queue.Enqueue(lines[i].Trim());
         }
 
+        private static float Num(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
         private static PowerupScript.Identifier Ch(string n) => (PowerupScript.Identifier)Enum.Parse(typeof(PowerupScript.Identifier), Enum.GetNames(typeof(PowerupScript.Identifier)).First(x => x.IndexOf(n, StringComparison.OrdinalIgnoreCase) >= 0));
 
         private static void Run(string line)
@@ -155,6 +157,34 @@ namespace CloverPitAccess.Core
                 case "egg": DrawersScript.SetEasterEgg(true, (DrawersScript.EasterEgg)Enum.Parse(typeof(DrawersScript.EasterEgg), a[2]), int.Parse(a[1])); break;
                 case "transition": Data.settings.transitionSpeed = int.Parse(a[1]); break;
                 case "save": Data.SaveGame(Data.GameSavingReason.debug); break;
+                case "where":
+                    Log.Speech("dev", "player " + PlayerScript.instanceP1.transform.position + ", camera " + CameraGame.firstInstance.transform.position + " " + CameraGame.firstInstance.transform.eulerAngles + ", free " + CameraController.GetFreeCameraRotation());
+                    foreach (var x in UnityEngine.Object.FindObjectsByType<SoundAreaPlayer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Log.Speech("dev", "area " + x.name + " " + x.transform.position + " " + (x.clip != null ? x.clip.name : "-") + " " + x.gameObject.activeInHierarchy);
+                    foreach (var x in UnityEngine.Object.FindObjectsByType<SoundFilterInfluencer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) Log.Speech("dev", "reverb " + x.name + " " + x.transform.position + " " + x.gameObject.activeInHierarchy);
+                    break;
+                case "look": CameraController.SetFreeCameraRotation(new UnityEngine.Vector3(Num(a[1]), Num(a[2]), 0f)); break;
+                case "stand": PlayerScript.instanceP1.transform.position = new UnityEngine.Vector3(Num(a[1]), PlayerScript.instanceP1.transform.position.y, Num(a[2])); break;
+                case "sounds": Log.Speech("dev", "playing: " + string.Join(", ", UnityEngine.Object.FindObjectsByType<AudioSource>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(x => x.isPlaying && x.clip != null).Select(x => x.clip.name).Distinct().ToArray())); break;
+                case "steps":
+                    Log.Speech("dev", "steps: " + string.Join(", ", typeof(Data.GameData).GetProperties().Where(x => x.Name.StartsWith("UnlockSteps_") && x.CanRead).Select(x => x.Name.Substring(12) + " " + x.GetValue(Data.game, null)).Where(x => !x.EndsWith(" 0")).ToArray())
+                        + "; luck " + SlotMachineScript.instance.forcedLuckNext + "; ends " + Data.game.goodEndingCounter + "/" + Data.game.badEndingCounter + "; calls " + GameplayData.Instance._phone_SpecialCalls_Counter + "/" + GameplayData.Instance._phone_EvilCallsPicked_Counter + "/" + GameplayData.Phone_Ignored666CallsLevel_JustGet());
+                    break;
+                case "has": foreach (var x in a.Skip(1)) Log.Speech("dev", Ch(x) + " unlocked " + PowerupScript.IsUnlocked(Ch(x)) + ", equipped " + PowerupScript.IsEquipped_Quick(Ch(x)) + ", drawer " + PowerupScript.IsInDrawer(Ch(x))); break;
+                case "relock": foreach (var x in a.Skip(1)) { Data.game.unlockedPowerups.Remove(Ch(x)); Data.game.LockedPowerups_GetList(); PowerupScript.dict_IsLocked[Ch(x)] = true; } break;
+                case "ignored": GameplayData.Instance._phone_EvilCallsPicked_Counter = 0; GameplayData.Instance._phone_SpecialCalls_Counter = GameplayData.Instance._phone_EvilCallsIgnored_Counter = int.Parse(a[1]); FloppySlotScript.SixSixSixTextureUpdateToIgnoredCallsLevel(true); break;
+                case "decor": { var d = UnityEngine.Object.FindFirstObjectByType<RoomScript>().movableDecroationsHolders; for (int i = 0; i < d.Length; i++) d[i].SetActive(i == int.Parse(a[1])); Log.Speech("dev", "decor of " + d.Length); break; }
+                case "cardwin": { var c = (RunModifierScript.Identifier)Enum.Parse(typeof(RunModifierScript.Identifier), a[1]); Data.game.RunModifier_WonTimes_Set(c, 1); if (a.Length > 2) Data.game.RunModifier_WonTimesHARDCORE_Set(c, 1); break; }
+                case "goodends": Data.game.goodEndingCounter = int.Parse(a[1]); break;
+                case "toilet": if (a[1] == "gold") WCScript.instance.wcRenderer.sharedMaterial = WCScript.instance.matGoldenWc; else { WCScript.instance.cleanWc.SetActive(true); WCScript.instance.wcRenderer.enabled = false; } break;
+                case "repeat":
+                {
+                    // repeat N COMMAND: the command N times.
+                    string what = line.Substring(a[0].Length + a[1].Length + 2);
+                    var rest = Queue.ToArray(); Queue.Clear();
+                    for (int i = 0; i < int.Parse(a[1]); i++) Queue.Enqueue(what);
+                    foreach (var r in rest) Queue.Enqueue(r);
+                    break;
+                }
                 case "clean": foreach (var l in File.ReadAllLines(At(a[1]))) Log.Speech("clean", Speech.TextClean.Clean(l)); break;
                 case "charms": File.WriteAllLines(At("dump_charms_" + Loc.LangCode + ".txt"), PowerupScript.all.Select(p => p.identifier + "\t" + Game.Charm.Name(p) + "\t" + string.Join(" | ", Game.Charm.Details(p, true).ToArray())).ToArray(), Encoding.UTF8); break;
                 case "abilities": File.WriteAllLines(At("dump_abilities_" + Loc.LangCode + ".txt"), AbilityScript.list_All.Select(p => p.IdentifierGet() + "\t" + Speech.TextClean.Clean(p.NameGetTranslated()) + "\t" + Speech.TextClean.Clean(p.DescriptionGetTranslated())).Concat(Enumerable.Range(0, RunModifierScript.AllCardsCount()).Select(i => (RunModifierScript.Identifier)i + "\t" + Game.Card.Title((RunModifierScript.Identifier)i) + "\t" + string.Join(" | ", Game.Card.Details((RunModifierScript.Identifier)i).ToArray()))).ToArray(), Encoding.UTF8); break;

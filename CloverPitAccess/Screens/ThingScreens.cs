@@ -283,6 +283,19 @@ namespace CloverPitAccess.GameScreens
             return new List<NavSection> { s, o };
         }
 
+        private RunModifierScript.Identifier _shown = RunModifierScript.Identifier.undefined;
+        private int _foil;
+
+        /// <summary>A card that has won turns to foil, or holographic, in front of one's eyes when it is looked at for the first time after that.</summary>
+        protected override void OnUpdate()
+        {
+            if (D.cardNavigationIndex < 0 || D.cardNavigationIndex >= D._cardsList.Count) return;
+            var c = D._cardsList[D.cardNavigationIndex].identifier;
+            int foil = Data.game.RunModifier_FoilLevel_Get(c);
+            if (c == _shown && foil > _foil) { Say.Event(Card.Title(c) + ": " + Loc.T(foil >= 2 ? "card_holo" : "card_foil") + "."); Nav.FillCurrentBuffer(); }
+            _shown = c; _foil = foil;
+        }
+
         private static bool Choose(int i)
         {
             D.cardNavigationIndex = i;

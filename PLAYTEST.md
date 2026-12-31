@@ -18,6 +18,12 @@ All sessions: keys injected inside the mod (`tools/t.sh`), Debug build, spoken l
 ## 2026-12-26, session 2: the user's answers
 - Spins tell the three best outcomes and "and N more": heard with one win, three, five or more, a jackpot and 999. French with "vous": spin, round end, room, help heard.
 
+## 2026-12-31, session 3: everything that unlocks
+By the mod's keys, the unlock or its counter seen each time: both uses of the toilet, fewer spins, buying (peppers, pictures, horseshoe), throwing away, more room for charms, 30 restocks, rerolls and picks on the phone, hanging up
+until the deadline, skipped rounds, red button, a piece in a drawer opened and put on, all memory cards, a surgery, a secret charm from a call, both endings and what the next run brings, foil and holographic cards. New: a tap on the
+machine's screen (counted by the game exactly as clicks are, the lever stays still), looking up and down (the game answers by itself), the disk and the phone through a whole run.
+Not played for: what comes by spinning alone (jackpots, modified symbols, 666 and so on); it needs nothing but the lever, and its code has no other condition.
+
 ## Not reached
 - A banned fusion, the call "Alexithymia". Leaderboard rows. Gamepad. The mouse setting. Twitch votes (left out on purpose).
 - Buying at the terminal: the game has the feature, but no charm of this version has a price there.

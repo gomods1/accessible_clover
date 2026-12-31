@@ -67,9 +67,10 @@ namespace CloverPitAccess.Nav
             get { foreach (var s in _sections) if (s.Items.Count > 0) return false; return true; }
         }
 
-        /// <summary>Replaces the content. Keeps focus on the item with the same Id if it still exists.</summary>
+        /// <summary>Replaces the content. Keeps focus on the item with the same Id if it still exists; when it is gone (sold, thrown away), on its neighbour.</summary>
         public void SetSections(List<NavSection> sections, bool keepFocus = true)
         {
+            string section = CurrentSection?.Id;
             _sections = sections ?? new List<NavSection>();
             _sections.RemoveAll(s => s.Items.Count == 0);
             if (keepFocus && _focusedId != null)
@@ -77,6 +78,8 @@ namespace CloverPitAccess.Nav
                 for (int s = 0; s < _sections.Count; s++)
                     for (int i = 0; i < _sections[s].Items.Count; i++)
                         if (_sections[s].Items[i].Id == _focusedId) { _sec = s; _item = i; return; }
+                int at = _sections.FindIndex(x => x.Id == section);
+                if (section != null && at >= 0) { _sec = at; _item = Math.Max(0, Math.Min(_item, _sections[at].Items.Count - 1)); _focusedId = Current?.Id; return; }
             }
             _sec = 0;
             _item = 0;

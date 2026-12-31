@@ -30,6 +30,13 @@ namespace CloverPitAccess.Patches
         /// <summary>The same as from a gamepad: the terminal sells only to gamepads and the mouse.</summary>
         public static void PressAsJoystick(Act a) { Press(a); _joystickFrame = Time.frameCount + 1; }
 
+        /// <summary>
+        /// A tap on the glass of the slot machine. The game takes it from the mouse only; the script behind the glass is the only one that hears it,
+        /// so the lever does not move with it. Not kept when nobody listens (charms being shown, machine off).
+        /// </summary>
+        public static void TapGlass() => TapUntil = Time.frameCount + 1;
+        public static int TapUntil = -1;
+
         public static bool IsPressed(Act a) => (At.TryGetValue(a, out int f) && f == Time.frameCount) || (Now.TryGetValue(a, out int n) && n == Time.frameCount);
         public static bool Pending(Act a) => At.TryGetValue(a, out int f) && f >= Time.frameCount;
 
@@ -66,12 +73,29 @@ namespace CloverPitAccess.Patches
             PatchRegistry.TryPatch(h, "ConsolePrompt", "Update", t, nameof(Console));
             PatchRegistry.TryPatch(h, "Panik.VirtualCursors", "IsCursorVisible", t, nameof(Cursor));
             PatchRegistry.TryPatch(h, "DiegeticMenuElement", "IsMouseOver", t, nameof(MouseOver));
+            PatchRegistry.TryPatch(h, "ScreenColliderController", "Update", t, nameof(GlassBefore), nameof(GlassAfter));
+            PatchRegistry.TryPatch(h, "ScreenColliderController", "IsMouseOver", t, nameof(GlassOver));
         }
 
         private static bool Button(Act action, ref bool __result)
         {
             if (!GameInput.Owned) return true;
-            __result = GameInput.IsPressed(action);
+            __result = GameInput.IsPressed(action) || (_tapping && action == Act.menuSelect);
+            return false;
+        }
+
+        /// <summary>True only while the script behind the slot machine's glass runs.</summary>
+        private static bool _tapping;
+
+        private static void GlassBefore() { _tapping = GameInput.TapUntil >= Time.frameCount; if (_tapping) GameInput.TapUntil = -1; }
+        private static void GlassAfter() => _tapping = false;
+
+        private static bool GlassOver(ScreenColliderController __instance, ref bool __result)
+        {
+            if (!GameInput.Owned) return true;
+            __result = _tapping;
+            var c = __instance.GetComponent<Collider>();
+            if (_tapping && c != null) __instance._mouseOverPosition = c.bounds.center;
             return false;
         }
 

@@ -17,6 +17,7 @@ State: V = verified in the running game through the test channel on 2026-12-26; 
 | pack | the deal and the memory pack | V |
 | leaderboards | four online tables | V titles; rows only while syncing (test builds) |
 | magazine | credits, advertisement | V |
+| things without a screen | tap on the machine's glass, looking up and down, what changes in the cell | V 2026-12-31 |
 | main_menu, mod_settings | menu, settings pages, mod settings | V; the mouse setting only switched, not tried |
 | stats, loading | end of a run, message between runs | V |
 | outside, credits | both endings | V |

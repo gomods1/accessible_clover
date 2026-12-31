@@ -106,6 +106,13 @@ namespace CloverPitAccess.GameScreens
             return d.magnitude;
         }
 
+        /// <summary>The number on the pillar straight ahead.</summary>
+        private static string Number()
+        {
+            foreach (var p in UnityEngine.Object.FindObjectsByType<PillarScript>(FindObjectsSortMode.None)) if (p.index == 2 && p.numberText != null && p.numberText.enabled) return p.numberText.text;
+            return null;
+        }
+
         private static string What => Loc.T(Good ? "outside_panel" : "outside_slot");
 
         protected override List<NavSection> BuildSections()
@@ -141,7 +148,7 @@ namespace CloverPitAccess.GameScreens
             }
             RoomScreen.LookAt(Thing());
             GameInput.Press(Act.moveUp);
-            if (ModConfig.Cinematic && _told == 0 && d < _whole * 0.55f) { _told = 1; Say.Event(Loc.T("outside_middle")); }
+            if (ModConfig.Cinematic && _told == 0 && d < _whole * 0.55f) { _told = 1; string n = Number(); Say.Event(TextClean.Sentences(new[] { Loc.T("outside_middle"), n != null ? Loc.T("outside_number", n) : "" })); }
         }
 
         protected override bool HandleScreenKeys()

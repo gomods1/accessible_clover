@@ -12,3 +12,5 @@ __pycache__/
 /tools/.game_pid
 # The user's decisions in their own words: kept on this machine only.
 /DECISIONS.md
+# Saves of tests, and the user's own while tests run.
+/clover-saves/

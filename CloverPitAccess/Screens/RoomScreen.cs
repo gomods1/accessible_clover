@@ -49,7 +49,7 @@ namespace CloverPitAccess.GameScreens
             play.Add(Thing(Guide.slot_Play, "start", Room.StartLabel, Room.StartDetails));
             play.Add(Thing(Guide.atm_insertCoin, "deposit", Room.DepositLabel, Room.AtmDetails, Room.Deposit));
             play.Add(Thing(Guide.atm_GetRevenue, "interest", Room.InterestLabel, Room.AtmDetails, Room.TakeInterest));
-            play.Add(Thing(Guide.pickupPhone, "phone", Room.PhoneLabel));
+            play.Add(Thing(Guide.pickupPhone, "phone", Room.PhoneLabel, () => Room.PhoneIsWhite() ? new List<string> { Loc.T("phone_white") } : null));
             l.Add(play);
 
             var store = new NavSection("store", () => Loc.T("sec_store", G.Tickets(GameplayData.CloverTicketsGet())));
@@ -75,8 +75,13 @@ namespace CloverPitAccess.GameScreens
             room.Add(Thing(Guide.surgeryMachine, "surgery", () => Loc.T("surgery"), () => ModConfig.Cinematic ? new List<string> { Loc.T("look_surgery") } : null));
             room.Add(Thing(Guide.toyPhone, "toyphone", () => Loc.T("toyphone")));
             room.Add(Thing(Guide.magazineRead, "magazine", () => Loc.T("magazine")));
-            room.Add(Thing(Guide.wcInspect, "wc", () => Loc.T("wc"), () => new List<string> { Room.Completion() }));
+            room.Add(Thing(Guide.wcInspect, "wc", Room.WcLabel, () => new List<string> { Room.Completion() }));
             if (ModConfig.Cinematic) room.Add(new NavItem("look", () => Loc.T("look")) { Activate = () => TextClean.Sentences(Room.Look()), Details = Room.Look });
+            room.Add(new NavItem("look_up", () => Loc.T("look_up")) { Activate = () => LookAlong(true) });
+            room.Add(new NavItem("look_down", () => Loc.T("look_down")) { Activate = () => LookAlong(false) });
+            if (Room.Disk() != null) room.Add(NavItem.Text("disk", Room.Disk));
+            room.Add(new NavItem("wall_number", () => Loc.T("wall_number", Data.game.goodEndingCounter.ToString("00"))) { Details = () => new List<string> { Loc.T("wall_number_where") } });
+            if (Room.RarityPoster() != null) room.Add(NavItem.Text("rarity", Room.RarityPoster));
             AddUnknown(room);
             l.Add(room);
 
@@ -146,6 +151,18 @@ namespace CloverPitAccess.GameScreens
             float x = Mathf.DeltaAngle(0f, r.x), y = Mathf.DeltaAngle(0f, r.y);
             // Beyond 65 degrees down or up the game plays its frights; those stay for who looks there on purpose.
             CameraController.SetFreeCameraRotation(new Vector3(Mathf.Clamp(x, -60f, 60f), y, 0f));
+        }
+
+        /// <summary>
+        /// Straight up or down, further than any thing lies: what the game does there it does by itself, as for everybody who looks.
+        /// The eyes stay there until the focus moves on to a thing.
+        /// </summary>
+        private static string LookAlong(bool up)
+        {
+            if (CameraController.GetPositionKind() != CameraController.PositionKind.Free || CameraController.HasDisabledReasons()) return Loc.T("not_now");
+            InputPatches.Aim = null;
+            CameraController.SetFreeCameraRotation(new Vector3(up ? -80f : 80f, CameraController.GetFreeCameraRotation().y, 0f));
+            return Loc.T(up ? "look_up_sees" : "look_down_sees");
         }
 
         protected override bool HandleScreenKeys()
@@ -237,7 +254,33 @@ namespace CloverPitAccess.GameScreens
         {
             var l = new List<string> { Loc.T("look_room"), Loc.T("look_room2"), Loc.T("look_room3"), Loc.T("look_room4") };
             if (PlatformAPI.instance.OwnsDlc1_UnholyFusion()) l.Insert(3, Loc.T("look_surgery"));
+            if (WcIsClean()) l.Add(Loc.T("look_wc_clean")); else if (WcIsGold()) l.Add(Loc.T("look_wc_gold"));
+            if (PhoneIsWhite()) l.Add(Loc.T("phone_white"));
+            if (Disk() != null) l.Add(Disk() + ".");
             return l;
+        }
+
+        // What changes its looks as the game goes on. Told as it is seen, without what it means: finding that out is the game.
+        private static bool WcIsClean() => WCScript.instance != null && WCScript.instance.cleanWc.activeSelf;
+        private static bool WcIsGold() => WCScript.instance != null && WCScript.instance.wcRenderer.sharedMaterial == WCScript.instance.matGoldenWc;
+        public static string WcLabel() => Loc.T("wc") + (WcIsClean() ? ", " + Loc.T("wc_clean") : WcIsGold() ? ", " + Loc.T("wc_gold") : "");
+        public static bool PhoneIsWhite() => PhoneScript.instance != null && PhoneScript.instance.meshRendererWithCornetta.sharedMaterial == PhoneScript.instance.material_999;
+
+        /// <summary>The disk that sticks in the slot machine, from the deadline on where the game puts it there. Null: none yet.</summary>
+        public static string DiskKey()
+        {
+            var f = FloppySlotScript.instance;
+            if (f == null || !f.meshRenderer.enabled) return null;
+            var m = f.meshRenderer.sharedMaterial;
+            return m == f.material_999 ? "disk_white" : m == f.material_666_Ignored1 ? "disk_cut1" : m == f.material_666_Ignored2 ? "disk_cut2" : m == f.material_666_Ignored3 ? "disk_cut3" : "disk";
+        }
+        public static string Disk() { string k = DiskKey(); return k == null ? null : Loc.T(k); }
+
+        /// <summary>The poster of the rarities; it hangs only where the add-on's machine does not.</summary>
+        public static string RarityPoster()
+        {
+            var r = RarityPosterScript.instance;
+            return r == null || !r.gameObject.activeInHierarchy ? null : TextClean.Clean(r.titleText.text) + ": " + string.Join(", ", TextClean.Lines(r.bodyText.text).ToArray());
         }
 
         public static string PhoneLabel()

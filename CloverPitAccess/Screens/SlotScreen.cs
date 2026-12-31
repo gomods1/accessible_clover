@@ -44,6 +44,8 @@ namespace CloverPitAccess.GameScreens
             if (deck != null) s.Add(new NavItem("deckbox", () => Loc.T("deckbox")) { Activate = () => { G.Press(deck); return null; } });
             var toy = G.Element(Guide.toyPhone, Menu);
             if (toy != null) s.Add(new NavItem("toyphone", () => Loc.T("toyphone")) { Activate = () => { G.Press(toy); return null; } });
+            s.Add(new NavItem("glass", () => Loc.T("glass")) { Activate = () => { GameInput.TapGlass(); return null; } });
+            if (Room.Disk() != null) s.Add(NavItem.Text("disk", Room.Disk));
             l.Add(s);
 
             var reels = new NavSection("reels", () => Loc.T("sec_reels"));

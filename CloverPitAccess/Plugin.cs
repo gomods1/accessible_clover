@@ -12,7 +12,7 @@ namespace CloverPitAccess
     public sealed class Plugin : BaseUnityPlugin
     {
         public const string Guid = "gomsen.cloverpit.access";
-        public const string Version = "0.1.0";
+        public const string Version = "1.0.0";
 
         internal static Plugin Instance;
         internal static string Dir;
