@@ -14,7 +14,7 @@ namespace CloverPitAccess.Core
     /// <summary>
     /// Development builds only: tools/dev.py writes dev-cmd.txt, the mod runs its lines in order (one per frame) and writes dev-done.txt with the
     /// first line's id when the last one has finished. Works without window focus. Commands:
-    /// key ctrl+up | wait MS | screen ID [SECONDS] | until idle|spun|room [SECONDS] | focus ID-PREFIX | state | elements | dump NAME | shot NAME | speed N | lang N |
+    /// key ctrl+up | pad plug | pad rsup [MS], pad lt+up (virtual gamepad, Core/DevPad.cs) | pad list | deal [0] (0 stops the ATM's ticking button) | wait MS | screen ID [SECONDS] | until idle|spun|room [SECONDS] | focus ID-PREFIX | state | elements | dump NAME | shot NAME | speed N | lang N |
     /// coins N | tickets N | spins N | rounds N | debt INDEX | deposit N | luck N | give CHARM | store CHARM | drawer CHARM | unlock CHARM/all | drawers N | force SYMBOL (next spin all luck) | 666 | sparks |
     /// phase | wins N (door opened N times) | cards (one of each) | win (deadline reward now) | key door | call normal/evil/good | die | reset | tutorial 0/1 | egg N KIND |
     /// where | look X Y | stand X Z | sounds | steps (counters behind the unlocks) | has CHARM... | relock CHARM... | ignored N (evil calls let pass) | goodends N | decor N | cardwin CARD [hard] | toilet gold/clean | repeat N COMMAND
@@ -33,6 +33,7 @@ namespace CloverPitAccess.Core
             // The game takes the whole display by itself; a test must not.
             if (Screen.fullScreen) Screen.SetResolution(1280, 720, false);
             Keys.Injected.Clear();
+            DevPad.Tick();
             if (_speed != 1f && Time.timeScale == 1f) Time.timeScale = _speed;
             // Tests do not sit through the company films; the file "slowboot" beside the mod keeps them.
             if (IntroScript.instance != null && !IntroScript.instance.popupAnswerPrompt_Yes.enabled && Time.unscaledTime > _bootAt && !File.Exists(At("slowboot"))) { _bootAt = Time.unscaledTime + 0.4f; Patches.GameInput.Press(Controls.InputAction.menuSelect); }
@@ -92,6 +93,16 @@ namespace CloverPitAccess.Core
                     Log.Speech("key", a[1]);
                     _end = Time.unscaledTime + 0.06f;
                     break;
+                case "pad":
+                    // pad plug | pad rsup [MS] | pad lt+up [MS] | pad list: the virtual gamepad (Core/DevPad.cs); pressed, then let go.
+                    if (a[1] == "plug") { DevPad.Plug(); break; }
+                    if (a[1] == "list") { var rp = Controls.GetPlayerByIndex(0).rePlayer.controllers; Log.Speech("dev", rp.joystickCount + " gamepads: " + string.Join(", ", rp.Joysticks.Select(j => j.name + " / " + j.hardwareName).ToArray())); break; }
+                    DevPad.Hold(a[1]);
+                    if (a[1] == "-") { _end = Time.unscaledTime + 0.1f; break; }
+                    Log.Speech("pad", a[1]);
+                    _end = Time.unscaledTime + (a.Length > 2 ? float.Parse(a[2]) / 1000f : 0.1f);
+                    { var rest = Queue.ToArray(); Queue.Clear(); Queue.Enqueue("pad -"); foreach (var r in rest) Queue.Enqueue(r); }
+                    break;
                 case "wait": _end = Time.unscaledTime + float.Parse(a[1]) / 1000f; break;
                 case "screen": _screen = a[1]; _end = Time.unscaledTime + (a.Length > 2 ? float.Parse(a[2]) : 15f); break;
                 case "until": _until = a[1]; _end = Time.unscaledTime + (a.Length > 2 ? float.Parse(a[2]) : 20f); break;
@@ -146,7 +157,7 @@ namespace CloverPitAccess.Core
                     foreach (var r in PowerupScript.GetRecepyCharms(Ch(a[1]))) PowerupScript.PutInDrawer(r == PowerupScript.Identifier.undefined ? PowerupScript.Identifier.HorseShoe : r, false);
                     PowerupScript.RefreshPlacementAll(); break;
                 case "hard": Data.game.RunModifier_HardcoreMode_Set(GameplayData.RunModifier_GetCurrent(), a[1] == "1"); break;
-                case "deal": GameplayData.RunModifier_DealIsAvailable_Set(true); ATMScript.Button_SetDeal(); break;
+                case "deal": if (a.Length > 1 && a[1] == "0") { GameplayData.RunModifier_DealIsAvailable_Set(false); break; } GameplayData.RunModifier_DealIsAvailable_Set(true); ATMScript.Button_SetDeal(); break;
                 case "skeleton": foreach (var n in new[] { "Skeleton_Arm1", "Skeleton_Arm2", "Skeleton_Leg1", "Skeleton_Leg2", "Skeleton_Head" }) PowerupScript.Equip(Ch(n), false, false); PowerupScript.RefreshPlacementAll(); break;
                 case "holy": GameplayData.Instance._phone_SpecialCalls_Counter = 9; GameplayData.Instance._phone_EvilCallsPicked_Counter = 0; break;
                 case "openbox": RewardBoxScript.Open(); break;

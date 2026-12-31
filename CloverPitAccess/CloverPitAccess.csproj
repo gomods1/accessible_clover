@@ -6,7 +6,7 @@
     <LangVersion>10.0</LangVersion>
     <AssemblyName>CloverPitAccess</AssemblyName>
     <RootNamespace>CloverPitAccess</RootNamespace>
-    <Version>1.0.0</Version>
+    <Version>1.0.1</Version>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <DebugType>none</DebugType>
     <GenerateAssemblyInfo>true</GenerateAssemblyInfo>
@@ -37,6 +37,8 @@
     <Reference Include="System.Core"><HintPath>$(ManagedPath)\System.Core.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="BepInEx"><HintPath>$(VendorPath)\bepinex\BepInEx\core\BepInEx.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="0Harmony"><HintPath>$(VendorPath)\bepinex\BepInEx\core\0Harmony.dll</HintPath><Private>false</Private></Reference>
+    <!-- The virtual gamepad of the test builds (Core/DevPad.cs). -->
+    <Reference Include="MonoMod.RuntimeDetour" Condition="'$(Configuration)' == 'Debug'"><HintPath>$(VendorPath)\bepinex\BepInEx\core\MonoMod.RuntimeDetour.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="$(ManagedPath)\UnityEngine*.dll" Private="false" />
     <Reference Include="Unity.TextMeshPro"><HintPath>$(ManagedPath)\Unity.TextMeshPro.dll</HintPath><Private>false</Private></Reference>
     <Reference Include="System.Numerics"><HintPath>$(ManagedPath)\System.Numerics.dll</HintPath><Private>false</Private></Reference>

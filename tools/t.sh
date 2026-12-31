@@ -1,3 +1,3 @@
 #!/bin/sh
 # Runs test commands (tools/dev.py) and prints what was said, without the key lines and the boot. usage: tools/t.sh "cmd" "cmd" ...
-cd "$(dirname "$0")/.." && python tools/dev.py "$@" --timeout 50 | grep -vE "key:|screen: (busy|boot)|Photosens|Skip$|One moment|CloverPit\. The name" | cut -c14-
+cd "$(dirname "$0")/.." && python tools/dev.py "$@" --timeout 50 | grep -vE "key:|pad:|screen: (busy|boot)|Photosens|Skip$|One moment|CloverPit\. The name" | cut -c14-

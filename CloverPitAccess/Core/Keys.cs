@@ -7,7 +7,7 @@ namespace CloverPitAccess.Core
     /// <summary>
     /// The mod's reading of keyboard and gamepad. The game's own reading is switched off while the mod drives (Patches/InputPatches);
     /// a gamepad's buttons are read as the keys they stand for: D-pad and left stick = arrows, A = Enter, B = Backspace,
-    /// bumpers = Shift+Tab and Tab, left trigger held = Ctrl (review buffers), Start = Escape, View/Select = F1,
+    /// bumpers = Shift+Tab and Tab, right stick = Ctrl+arrows (review buffers), left trigger held = Ctrl, Start = Escape, View/Select = F1,
     /// X = M (money), Y = R (reels), right trigger = D (debt).
     /// </summary>
     internal static class Keys
@@ -26,7 +26,7 @@ namespace CloverPitAccess.Core
         };
         private static readonly HashSet<KeyCode> PadDown = new HashSet<KeyCode>();
         private static readonly HashSet<KeyCode> StickHeld = new HashSet<KeyCode>();
-        private static bool _padCtrl, _padShift, _padD;
+        private static bool _padCtrl, _padShift, _padD, _flicked;
         private static int _padFrame = -1;
 
         /// <summary>Reads the gamepad once per frame. Without one, or with one the game does not support, nothing happens.</summary>
@@ -48,9 +48,23 @@ namespace CloverPitAccess.Core
                 _padD = d;
                 Stick(KeyCode.RightArrow, KeyCode.LeftArrow, Controls.JoystickAxis_ValueGet(p, Controls.JoystickElement.LeftStickX));
                 Stick(KeyCode.UpArrow, KeyCode.DownArrow, Controls.JoystickAxis_ValueGet(p, Controls.JoystickElement.LeftStickY));
+                Flick(Controls.JoystickAxis_ValueGet(p, Controls.JoystickElement.RightStickX), Controls.JoystickAxis_ValueGet(p, Controls.JoystickElement.RightStickY));
                 if (PadDown.Count > 0) LastWasPad = true;
             }
             catch (System.Exception ex) { if (Time.frameCount % 600 == 0) Log.Warn("Gamepad: " + ex.Message); }
+        }
+
+        /// <summary>
+        /// The right stick is Ctrl with an arrow, for one frame. One flick is one step: the direction it leaves the middle in counts, and it has to come back
+        /// before it counts again, so a crooked push never reads a line and changes the list at once.
+        /// </summary>
+        private static void Flick(float x, float y)
+        {
+            float ax = Mathf.Abs(x), ay = Mathf.Abs(y);
+            if (ax < 0.4f && ay < 0.4f) { _flicked = false; return; }
+            if (_flicked || (ax < 0.6f && ay < 0.6f)) return;
+            _flicked = _padCtrl = true;
+            PadDown.Add(ay >= ax ? (y > 0f ? KeyCode.UpArrow : KeyCode.DownArrow) : (x > 0f ? KeyCode.RightArrow : KeyCode.LeftArrow));
         }
 
         private static void Stick(KeyCode plus, KeyCode minus, float v)
@@ -68,7 +82,7 @@ namespace CloverPitAccess.Core
         public static bool Down(KeyCode k)
         {
 #if DEV
-            if (Injected.Contains(k)) return true;
+            if (Injected.Contains(k)) { LastWasPad = false; return true; }
 #endif
             if (Input.GetKeyDown(k)) { LastWasPad = false; return true; }
             ReadPad();
@@ -83,8 +97,47 @@ namespace CloverPitAccess.Core
             return Input.GetKey(k);
         }
 
+        /// <summary>This key comes from the gamepad this frame. Its M, D and R are buttons, never letters to search for.</summary>
+        public static bool FromPad(KeyCode k) { ReadPad(); return PadDown.Contains(k); }
+
         /// <summary>The last navigation came from a gamepad: help speaks its buttons first.</summary>
         public static bool LastWasPad;
+
+        public static bool HasPad
+        {
+            get
+            {
+                try { var p = Controls.GetPlayerByIndex(0); return p != null && p.rePlayer != null && p.rePlayer.controllers.joystickCount > 0; }
+                catch (System.Exception) { return false; }
+            }
+        }
+
+        /// <summary>What is printed on the button of the gamepad in the player's hands: "A", or "Cross" in the mod's language.</summary>
+        public static string PadName(KeyCode k)
+        {
+            string n = null;
+            try
+            {
+                var p = Controls.GetPlayerByIndex(0);
+                var t = p.lastUsedJoystickTemplate ?? p.rePlayer.controllers.Joysticks[0].GetTemplate<Rewired.IGamepadTemplate>();
+                var b = k == KeyCode.Return ? t.actionBottomRow1 : k == KeyCode.Backspace ? t.actionBottomRow2 : k == KeyCode.M ? t.actionTopRow1 : k == KeyCode.R ? t.actionTopRow2
+                    : k == KeyCode.Escape ? t.center2 : t.center1;
+                n = b.source.target.descriptiveName;
+            }
+            catch (System.Exception ex) { Log.Warn("Gamepad button name: " + ex.Message); }
+            switch (n)
+            {
+                case null: case "": return k == KeyCode.Return ? "A" : k == KeyCode.Backspace ? "B" : k == KeyCode.M ? "X" : k == KeyCode.R ? "Y" : k == KeyCode.Escape ? "Start" : "View";
+                case "Back": return "View";  // its name on every Xbox pad since 2013; XInput still says "Back"
+                case "+ Button": return "Plus";
+                case "- Button": return "Minus";
+                case "Cross": return Loc.T("pad_cross");
+                case "Circle": return Loc.T("pad_circle");
+                case "Square": return Loc.T("pad_square");
+                case "Triangle": return Loc.T("pad_triangle");
+                default: return n;
+            }
+        }
 
         public static bool Ctrl { get { ReadPad(); return _padCtrl || Held(KeyCode.LeftControl) || Held(KeyCode.RightControl); } }
         public static bool Shift { get { ReadPad(); return _padShift || Held(KeyCode.LeftShift) || Held(KeyCode.RightShift); } }

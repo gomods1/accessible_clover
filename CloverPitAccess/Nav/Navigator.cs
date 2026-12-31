@@ -192,7 +192,7 @@ namespace CloverPitAccess.Nav
             {
                 for (KeyCode k = KeyCode.A; k <= KeyCode.Z; k++)
                 {
-                    if (!Keys.Down(k)) continue;
+                    if (!Keys.Down(k) || Keys.FromPad(k)) continue;
                     SearchLetter((char)('a' + (k - KeyCode.A)));
                     return true;
                 }

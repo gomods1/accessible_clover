@@ -24,6 +24,13 @@ until the deadline, skipped rounds, red button, a piece in a drawer opened and p
 machine's screen (counted by the game exactly as clicks are, the lever stays still), looking up and down (the game answers by itself), the disk and the phone through a whole run.
 Not played for: what comes by spinning alone (jackpots, modified symbols, 666 and so on); it needs nothing but the lever, and its code has no other condition.
 
+## 2026-12-31, session 4: gamepad
+Virtual gamepad (`pad` commands, `Core/DevPad.cs`: Rewired gets it from XInput inside the game, so the whole way of a real one is tested). A player reported that the review buffers could not be reached.
+- 1.0.0: left trigger with the D-pad did reach them, but only the README said so. Now the right stick does it too, and help (View) begins with the gamepad's buttons; the first line of the game names the help button when a gamepad is there.
+- Right stick: details of a charm to the end and back to its name, other lists, in the cell, the terminal and while the reels turn. A long hold, a crooked push: one step. A half push: nothing.
+- Found and fixed: in the menu and the long lists X, Y and the right trigger were letters to search for, so Y put the focus on "Restart". They now say coins, reels and debt everywhere. B did not close help.
+- A round with the gamepad only: number of spins, lever, results. The new texts heard in all ten languages.
+
 ## Not reached
-- A banned fusion, the call "Alexithymia". Leaderboard rows. Gamepad. The mouse setting. Twitch votes (left out on purpose).
+- A banned fusion, the call "Alexithymia". Leaderboard rows. A gamepad from PlayStation or Nintendo (their button names in help). The mouse setting. Twitch votes (left out on purpose).
 - Buying at the terminal: the game has the feature, but no charm of this version has a price there.

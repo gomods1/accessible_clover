@@ -38,7 +38,7 @@ namespace CloverPitAccess
                     if (_readyAt < 0f) _readyAt = Time.unscaledTime;
                     if (Time.unscaledTime - _readyAt < 0.5f) return;
                     _greeted = true;
-                    Say.Event(Loc.T("mod_loaded", Plugin.Version));
+                    Say.Event(Keys.HasPad ? Loc.T("mod_loaded_pad", Plugin.Version, Keys.PadName(KeyCode.F1)) : Loc.T("mod_loaded", Plugin.Version));
                     if (!BuildCheck.Known) Say.Event(Loc.T("mod_unknown_build"));
                 }
                 Game.Spin.Tick();
@@ -69,9 +69,10 @@ namespace CloverPitAccess
             }
             if (Keys.Pressed(KeyCode.F1)) { HelpMode.Toggle(); return true; }
             if (Keys.Pressed(KeyCode.F2)) { Say.Text(Say.Last); return true; }
-            if (Keys.Alt || Keys.Shift || !Game.G.InGame || SeedMenuScript.IsEnabled() || TerminalScript.IsLoggedIn()) return false;
-            // In menus and long lists letters jump to an item.
-            if (ScreenRouter.Active != null && ScreenRouter.Active.Nav.LetterSearch) return false;
+            if (Keys.Alt || Keys.Shift || !Game.G.InGame) return false;
+            // In menus and long lists letters jump to an item. The gamepad's buttons for the same three always say what they are for.
+            bool pad = Keys.FromPad(KeyCode.M) || Keys.FromPad(KeyCode.D) || Keys.FromPad(KeyCode.R);
+            if (!pad && (SeedMenuScript.IsEnabled() || TerminalScript.IsLoggedIn() || (ScreenRouter.Active != null && ScreenRouter.Active.Nav.LetterSearch))) return false;
             if (Keys.Pressed(KeyCode.M)) { Say.Text(Game.G.Money() + "."); return true; }
             if (Keys.Pressed(KeyCode.D)) { Say.Text(Game.G.Debt()); return true; }
             if (Keys.Pressed(KeyCode.R)) { for (int y = 0; y < 3; y++) Say.Text(Game.Spin.Line(y)); return true; }

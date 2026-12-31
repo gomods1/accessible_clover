@@ -8,7 +8,7 @@ namespace CloverPitAccess.Help
 {
     /// <summary>
     /// F1: a browsable help list for the active screen (START_HERE 15). Up/Down read one entry at a time;
-    /// F1, Escape or Enter close it. While open it owns the keys.
+    /// F1, Escape, Backspace or Enter close it. While open it owns the keys.
     /// </summary>
     internal static class HelpMode
     {
@@ -22,6 +22,13 @@ namespace CloverPitAccess.Help
             var s = ScreenRouter.Active;
             _lines = s != null ? s.Help() : new List<string> { Loc.T("help_nav_generic") };
             _lines.Add(Loc.T("help_global"));
+            if (Keys.HasPad)
+            {
+                // The help names keys: which button is which key comes first for somebody who plays with the gamepad.
+                var pad = Loc.T("help_pad", Keys.PadName(KeyCode.Return), Keys.PadName(KeyCode.Backspace), Keys.PadName(KeyCode.M), Keys.PadName(KeyCode.R), Keys.PadName(KeyCode.Escape), Keys.PadName(KeyCode.F1)).Split('\n');
+                if (Keys.LastWasPad) _lines.InsertRange(0, pad);
+                else _lines.AddRange(pad);
+            }
             _i = 0;
             Open = true;
             Buffers.Help.SetItems(_lines);
@@ -40,7 +47,7 @@ namespace CloverPitAccess.Help
         public static bool HandleKeys()
         {
             if (!Open) return false;
-            if (Keys.Down(KeyCode.Escape) || Keys.Down(KeyCode.Return) || Keys.Down(KeyCode.F1))
+            if (Keys.Down(KeyCode.Escape) || Keys.Down(KeyCode.Backspace) || Keys.Down(KeyCode.Return) || Keys.Down(KeyCode.F1))
             {
 
                 Close();
